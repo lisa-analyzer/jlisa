@@ -45,7 +45,7 @@ import org.apache.commons.lang3.tuple.Pair;
  */
 public final class JavaArrayType implements it.unive.lisa.type.ArrayType {
 
-	private static final Map<Pair<Type, Integer>, JavaArrayType> types = new HashMap<>();
+	private static final Map<Pair<Type, Integer>, JavaArrayType> types = JavaArrayTypeRegistry.TYPES;
 
 	/**
 	 * byte[]*
@@ -81,19 +81,24 @@ public final class JavaArrayType implements it.unive.lisa.type.ArrayType {
 	public static JavaReferenceType METHOD_ARRAY = new JavaReferenceType(JavaArrayType.lookup(
 			new JavaReferenceType(JavaClassType.getMethodType()), 1));
 
+	static {
+		// the predefined array types are kept when the registry is cleared
+		for (JavaReferenceType predefined : List.of(BYTE_ARRAY, CHAR_ARRAY, OBJECT_ARRAY, STRING_ARRAY, CLASS_ARRAY,
+				METHOD_ARRAY))
+			JavaArrayTypeRegistry.PREDEFINED.add((JavaArrayType) predefined.getInnerType());
+	}
+
 	/**
 	 * Clears the cache of {@link JavaArrayType}s created up to now, except for
-	 * the predefined ones (e.g., {@link #STRING_ARRAY}), so that the array
-	 * types of a program analyzed before (in the same execution) are not among
-	 * the ones of the next one (see {@link #all()}).
+	 * the predefined ones (see {@link JavaArrayTypeRegistry#clear()}).
 	 */
 	public static void clearAll() {
-		types.clear();
-		for (JavaReferenceType predefined : List.of(BYTE_ARRAY, CHAR_ARRAY, OBJECT_ARRAY, STRING_ARRAY, CLASS_ARRAY,
-				METHOD_ARRAY)) {
-			JavaArrayType array = (JavaArrayType) predefined.getInnerType();
-			types.put(Pair.of(array.base, array.dimensions), array);
-		}
+		JavaArrayTypeRegistry.clear();
+	}
+
+	// the key of this type in the registry
+	Pair<Type, Integer> key() {
+		return Pair.of(base, dimensions);
 	}
 
 	/**

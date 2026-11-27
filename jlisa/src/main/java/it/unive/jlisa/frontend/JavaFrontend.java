@@ -10,6 +10,7 @@ import it.unive.jlisa.frontend.visitors.scope.UnitScope;
 import it.unive.jlisa.program.language.JavaLanguageFeatures;
 import it.unive.jlisa.program.libraries.LibrarySpecificationProvider;
 import it.unive.jlisa.program.type.JavaArrayType;
+import it.unive.jlisa.program.type.JavaArrayTypeRegistry;
 import it.unive.jlisa.program.type.JavaBooleanType;
 import it.unive.jlisa.program.type.JavaByteType;
 import it.unive.jlisa.program.type.JavaClassType;
@@ -88,7 +89,9 @@ public class JavaFrontend {
 	public void clearAll() {
 		JavaClassType.clearAll();
 		JavaInterfaceType.clearAll();
-		JavaArrayType.clearAll();
+		// the array types are cleared without initializing JavaArrayType,
+		// whose predefined types need the class types of the program
+		JavaArrayTypeRegistry.clear();
 	}
 
 	protected void registerTypes() {
