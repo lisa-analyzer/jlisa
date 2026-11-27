@@ -42,6 +42,17 @@ public class ListInsertElements extends NaryExpression implements PluggableState
 		return new ListInsertElements(cfg, location, params);
 	}
 
+	/**
+	 * Whether the inserted argument is a collection whose elements are
+	 * inserted (e.g. {@code addAll}), that raises a
+	 * {@code NullPointerException} if it is null, rather than an element.
+	 *
+	 * @return whether the argument is a collection
+	 */
+	protected boolean collectionArgument() {
+		return false;
+	}
+
 	@Override
 	public void setOriginatingStatement(
 			Statement st) {
@@ -88,6 +99,15 @@ public class ListInsertElements extends NaryExpression implements PluggableState
 					raising.raise(Satisfiability.UNKNOWN, state, "java.lang.IndexOutOfBoundsException");
 			}
 		result = raising.moveFrom(result);
+
+		// a null collection raises an exception
+		if (collectionArgument() && params.length > 2) {
+			AnalysisState<A> checked = result.bottomExecution();
+			for (SymbolicExpression arg : params[2])
+				checked = checked.lub(ListModel.nullArgument(interprocedural, state, result, arg, this,
+						getSubExpressions(), expressions));
+			result = checked;
+		}
 
 		// the returned value is unknown
 		Type returned = originating instanceof Expression e ? e.getStaticType() : getStaticType();
