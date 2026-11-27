@@ -1,5 +1,6 @@
 package it.unive.jlisa.program.language.resolution;
 
+import it.unive.jlisa.program.cfg.JavaExceptions;
 import it.unive.jlisa.program.cfg.JavaParameter;
 import it.unive.jlisa.program.cfg.expression.JavaNewArrayWithInitializer;
 import it.unive.jlisa.program.cfg.expression.JavaNewObj;
@@ -258,11 +259,15 @@ public class JavaAssigningStrategy
 						AccessChild rightExpr = new AccessChild(formalType, derefRight, var,
 								call.getLocation());
 
-						if (assignFormals)
-							temp = temp.lub(interprocedural.getAnalysis().assign(prepared, formalVar,
-									rightExpr, context, call));
-						else
-							temp = temp.lub(prepared);
+						// unboxing null raises NullPointerException (JLS
+						// 5.1.8), raised by the call
+						JavaExceptions.Raising<A, D> raising = new JavaExceptions.Raising<>(interprocedural, call,
+								Collections.emptySet());
+						AnalysisState<A> nonNull = raising.raiseIfNull(exp, prepared);
+						if (assignFormals && !nonNull.getExecutionState().isBottom())
+							nonNull = interprocedural.getAnalysis().assign(nonNull, formalVar, rightExpr, context,
+									call);
+						temp = temp.lub(raising.moveFrom(nonNull));
 
 						Set<SymbolicExpression> set = new HashSet<>(pars.get(i).elements());
 						set.remove(exp);

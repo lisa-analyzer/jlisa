@@ -106,6 +106,10 @@ public class CustomJavaLikeMatchingStrategy
 		if (!actual.getStaticType().equals(Untyped.INSTANCE)
 				&& actual.getStaticType().canBeAssignedTo(formal.getStaticType()))
 			return true;
+		if (JavaClassType.isWrapperOf(actual.getStaticType(), formal.getStaticType()))
+			// unboxing, decided on the static type as java does (also where
+			// the value is null, and the unboxing raises an exception)
+			return true;
 
 		for (Type rType : types)
 			if (rType.canBeAssignedTo(formal.getStaticType()))

@@ -41,6 +41,7 @@ import it.unive.jlisa.program.cfg.expression.JavaOr;
 import it.unive.jlisa.program.cfg.expression.JavaRemainder;
 import it.unive.jlisa.program.cfg.expression.JavaShiftLeft;
 import it.unive.jlisa.program.cfg.expression.JavaShiftRight;
+import it.unive.jlisa.program.cfg.expression.JavaUnbox;
 import it.unive.jlisa.program.cfg.expression.JavaUnboxBoolean;
 import it.unive.jlisa.program.cfg.expression.JavaUnsignedShiftRight;
 import it.unive.jlisa.program.cfg.expression.PrefixPlus;
@@ -79,6 +80,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.apache.commons.lang3.function.TriFunction;
 import org.eclipse.jdt.core.dom.ASTNode;
 import org.eclipse.jdt.core.dom.AnonymousClassDeclaration;
@@ -154,6 +156,16 @@ public class ExpressionVisitor
 			Map.entry(InfixExpression.Operator.OR, JavaBitwiseOr::new),
 			Map.entry(InfixExpression.Operator.CONDITIONAL_AND, JavaAnd::new),
 			Map.entry(InfixExpression.Operator.CONDITIONAL_OR, JavaOr::new));
+
+	/**
+	 * The infix operators, other than {@code +}, whose operands are numeric
+	 * (or boolean, for the bitwise ones): their operands are unboxed.
+	 */
+	private static final Set<InfixExpression.Operator> NUMERIC_OPS = Set.of(InfixExpression.Operator.TIMES,
+			InfixExpression.Operator.DIVIDE, InfixExpression.Operator.REMAINDER, InfixExpression.Operator.MINUS,
+			InfixExpression.Operator.RIGHT_SHIFT_SIGNED, InfixExpression.Operator.LEFT_SHIFT,
+			InfixExpression.Operator.RIGHT_SHIFT_UNSIGNED, InfixExpression.Operator.AND,
+			InfixExpression.Operator.XOR, InfixExpression.Operator.OR);
 
 	private Expression expression;
 
@@ -607,6 +619,20 @@ public class ExpressionVisitor
 		if (operator == InfixExpression.Operator.CONDITIONAL_AND || operator == InfixExpression.Operator.CONDITIONAL_OR)
 			// the operands of logical operators are conditions
 			operands.replaceAll(JavaUnboxBoolean::ifBoxed);
+		else if (operator == InfixExpression.Operator.PLUS) {
+			// the operands of a numeric addition are unboxed, while the ones of
+			// a string concatenation are not (JLS 15.18): the operations are
+			// evaluated from left to right, and each is a concatenation once
+			// a string is among the operands added so far
+			boolean numeric = !JavaUnbox.isString(operands.get(0)) && !JavaUnbox.isString(operands.get(1));
+			for (int i = 0; i < operands.size() && numeric; i++) {
+				if (JavaUnbox.isString(operands.get(i)))
+					break;
+				operands.set(i, JavaUnbox.ifBoxed(operands.get(i)));
+			}
+		} else if (NUMERIC_OPS.contains(operator))
+			// the operands of numeric operators are unboxed (JLS 5.6)
+			operands.replaceAll(JavaUnbox::ifBoxed);
 		BinaryFactory factory = INFIX_OPS.get(operator);
 		if (factory == null)
 			throw new RuntimeException(new UnsupportedStatementException("Unknown infix operator: " + operator));
@@ -774,17 +800,17 @@ public class ExpressionVisitor
 			expression = new JavaDecrement(getScope().getCFG(), getSourceCodeLocation(node), true, expr);
 		}
 		if (node.getOperator() == PrefixExpression.Operator.MINUS) {
-			expression = new Negation(getScope().getCFG(), getSourceCodeLocation(node), expr);
+			expression = new Negation(getScope().getCFG(), getSourceCodeLocation(node), JavaUnbox.ifBoxed(expr));
 		}
 
 		if (node.getOperator() == PrefixExpression.Operator.PLUS) {
-			expression = new PrefixPlus(getScope().getCFG(), getSourceCodeLocation(node), expr);
+			expression = new PrefixPlus(getScope().getCFG(), getSourceCodeLocation(node), JavaUnbox.ifBoxed(expr));
 		}
 		if (node.getOperator() == PrefixExpression.Operator.NOT) {
 			expression = new Not(getScope().getCFG(), getSourceCodeLocation(node), JavaUnboxBoolean.ifBoxed(expr));
 		}
 		if (node.getOperator() == PrefixExpression.Operator.COMPLEMENT) {
-			expression = new BitwiseNot(getScope().getCFG(), getSourceCodeLocation(node), expr);
+			expression = new BitwiseNot(getScope().getCFG(), getSourceCodeLocation(node), JavaUnbox.ifBoxed(expr));
 		}
 		return false;
 	}
