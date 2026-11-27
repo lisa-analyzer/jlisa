@@ -179,6 +179,10 @@ public class JavaRecursionSolver<A extends AbstractLattice<A>,
 			finalResults.put(call, res);
 			return res;
 		}
+		if (withinOtherRecursion(call, recursion.getMembers()))
+			// the recursive calls of other recursions, that are solved on
+			// their own, are not unrolled
+			return unknownResult(call, entryState);
 		return super.getAbstractResultOf(call, entryState, parameters, expressions);
 	}
 

@@ -44,6 +44,8 @@ import it.unive.lisa.program.cfg.statement.Statement;
 import it.unive.lisa.program.cfg.statement.call.CFGCall;
 import it.unive.lisa.program.cfg.statement.call.Call;
 import it.unive.lisa.util.StringUtilities;
+import it.unive.lisa.symbolic.value.Identifier;
+import it.unive.lisa.symbolic.value.PushAny;
 import it.unive.lisa.util.collections.workset.WorkingSet;
 import it.unive.lisa.util.datastructures.graph.algorithms.FixpointException;
 import java.util.ArrayDeque;
@@ -419,6 +421,51 @@ public class JavaContextBasedAnalysis<A extends AbstractLattice<A>,
 		} finally {
 			calls.removeLast();
 		}
+	}
+
+	/**
+	 * Yields whether the given call is a call between the members of a
+	 * recursion other than the given one (e.g., the recursive call of a
+	 * recursive function called by the members of the given recursion), that
+	 * the solvers of the given recursion, that do not check for recursions,
+	 * would otherwise unroll without bound.
+	 *
+	 * @param call   the call
+	 * @param solved the members of the recursion being solved
+	 *
+	 * @return whether the call is within another recursion
+	 */
+	protected boolean withinOtherRecursion(
+			CFGCall call,
+			Collection<? extends CodeMember> solved) {
+		Set<CodeMember> members = new HashSet<>(solved);
+		for (Collection<CodeMember> rec : callgraph.getRecursionsContaining(call.getCFG()))
+			if (!members.equals(new HashSet<>(rec)) && call.getTargetedCFGs().stream().anyMatch(rec::contains))
+				return true;
+		return false;
+	}
+
+	/**
+	 * Yields the result of the given call when its result is not computed: an
+	 * unknown value (as for open calls returning top).
+	 *
+	 * @param call       the call
+	 * @param entryState the state where the call is evaluated
+	 *
+	 * @return the result of the call
+	 *
+	 * @throws SemanticException if something goes wrong during the
+	 *                               computation
+	 */
+	protected AnalysisState<A> unknownResult(
+			CFGCall call,
+			AnalysisState<A> entryState)
+			throws SemanticException {
+		if (call.returnsVoid(null))
+			return entryState;
+		Identifier meta = call.getMetaVariable();
+		return analysis.assign(entryState, meta, new PushAny(meta.getStaticType(), call.getLocation()),
+				getCurrentContext(), call).withExecutionExpression(meta);
 	}
 
 	// the outermost call being evaluated that enters, from outside, a

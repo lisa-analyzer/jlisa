@@ -102,6 +102,10 @@ public class JavaBaseCasesFinder<A extends AbstractLattice<A>,
 				return entryState.bottomExecution().withExecutionExpression(call.getMetaVariable());
 		}
 
+		if (withinOtherRecursion(call, recursion.getMembers()))
+			// the recursive calls of other recursions, that are solved on
+			// their own, are not unrolled
+			return unknownResult(call, entryState);
 		return super.getAbstractResultOf(call, entryState, parameters, expressions);
 	}
 
