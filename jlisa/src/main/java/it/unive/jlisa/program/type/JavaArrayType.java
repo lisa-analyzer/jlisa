@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.apache.commons.lang3.tuple.Pair;
@@ -81,10 +82,18 @@ public final class JavaArrayType implements it.unive.lisa.type.ArrayType {
 			new JavaReferenceType(JavaClassType.getMethodType()), 1));
 
 	/**
-	 * Clears the cache of {@link JavaArrayType}s created up to now.
+	 * Clears the cache of {@link JavaArrayType}s created up to now, except for
+	 * the predefined ones (e.g., {@link #STRING_ARRAY}), so that the array
+	 * types of a program analyzed before (in the same execution) are not among
+	 * the ones of the next one (see {@link #all()}).
 	 */
 	public static void clearAll() {
 		types.clear();
+		for (JavaReferenceType predefined : List.of(BYTE_ARRAY, CHAR_ARRAY, OBJECT_ARRAY, STRING_ARRAY, CLASS_ARRAY,
+				METHOD_ARRAY)) {
+			JavaArrayType array = (JavaArrayType) predefined.getInnerType();
+			types.put(Pair.of(array.base, array.dimensions), array);
+		}
 	}
 
 	/**

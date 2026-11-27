@@ -88,6 +88,7 @@ public class JavaFrontend {
 	public void clearAll() {
 		JavaClassType.clearAll();
 		JavaInterfaceType.clearAll();
+		JavaArrayType.clearAll();
 	}
 
 	protected void registerTypes() {
