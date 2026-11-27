@@ -210,9 +210,16 @@ public class JavaClassType
 	@Override
 	public Set<Type> allInstances(
 			TypeSystem types) {
+		// the class as registered for the program being analyzed: this type
+		// might have been created for another one (e.g., the element type of
+		// a predefined array type), whose units might not exist anymore
+		String name = unit.getName();
+		JavaClassType current = hasType(name) ? lookup(name) : this;
 		Set<Type> instances = new HashSet<>();
-		for (Unit in : unit.getInstances())
-			instances.add(lookup(in.getName()));
+		instances.add(current);
+		for (Unit in : current.unit.getInstances())
+			if (hasType(in.getName()))
+				instances.add(lookup(in.getName()));
 		if (equals(getObjectType()))
 			// arrays are objects (see JavaArrayType#canBeAssignedTo)
 			instances.addAll(JavaArrayType.all());
