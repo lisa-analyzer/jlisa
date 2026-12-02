@@ -43,9 +43,9 @@ public class ListInsertElements extends NaryExpression implements PluggableState
 	}
 
 	/**
-	 * Whether the inserted argument is a collection whose elements are
-	 * inserted (e.g. {@code addAll}), that raises a
-	 * {@code NullPointerException} if it is null, rather than an element.
+	 * Whether the inserted argument is a collection whose elements are inserted
+	 * (e.g. {@code addAll}), that raises a {@code NullPointerException} if it
+	 * is null, rather than an element.
 	 *
 	 * @return whether the argument is a collection
 	 */

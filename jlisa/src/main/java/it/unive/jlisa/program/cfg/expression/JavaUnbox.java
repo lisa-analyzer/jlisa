@@ -63,8 +63,7 @@ public class JavaUnbox extends UnaryExpression {
 	}
 
 	/**
-	 * Yields whether the static type of the given expression is
-	 * {@code String}.
+	 * Yields whether the static type of the given expression is {@code String}.
 	 *
 	 * @param e the expression
 	 *

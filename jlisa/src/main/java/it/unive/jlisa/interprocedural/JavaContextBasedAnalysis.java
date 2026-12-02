@@ -43,9 +43,9 @@ import it.unive.lisa.program.cfg.statement.Expression;
 import it.unive.lisa.program.cfg.statement.Statement;
 import it.unive.lisa.program.cfg.statement.call.CFGCall;
 import it.unive.lisa.program.cfg.statement.call.Call;
-import it.unive.lisa.util.StringUtilities;
 import it.unive.lisa.symbolic.value.Identifier;
 import it.unive.lisa.symbolic.value.PushAny;
+import it.unive.lisa.util.StringUtilities;
 import it.unive.lisa.util.collections.workset.WorkingSet;
 import it.unive.lisa.util.datastructures.graph.algorithms.FixpointException;
 import java.util.ArrayDeque;
@@ -454,8 +454,7 @@ public class JavaContextBasedAnalysis<A extends AbstractLattice<A>,
 	 *
 	 * @return the result of the call
 	 *
-	 * @throws SemanticException if something goes wrong during the
-	 *                               computation
+	 * @throws SemanticException if something goes wrong during the computation
 	 */
 	protected AnalysisState<A> unknownResult(
 			CFGCall call,

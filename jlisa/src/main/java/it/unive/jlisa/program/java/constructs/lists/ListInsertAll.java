@@ -5,9 +5,9 @@ import it.unive.lisa.program.cfg.CodeLocation;
 import it.unive.lisa.program.cfg.statement.Expression;
 
 /**
- * {@code List::addAll(int, Collection)}: as {@link ListInsertElements}, but
- * the argument is a collection, and it raises a {@code NullPointerException}
- * if it is null.
+ * {@code List::addAll(int, Collection)}: as {@link ListInsertElements}, but the
+ * argument is a collection, and it raises a {@code NullPointerException} if it
+ * is null.
  */
 public class ListInsertAll extends ListInsertElements {
 

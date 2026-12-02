@@ -158,8 +158,8 @@ public class ExpressionVisitor
 			Map.entry(InfixExpression.Operator.CONDITIONAL_OR, JavaOr::new));
 
 	/**
-	 * The infix operators, other than {@code +}, whose operands are numeric
-	 * (or boolean, for the bitwise ones): their operands are unboxed.
+	 * The infix operators, other than {@code +}, whose operands are numeric (or
+	 * boolean, for the bitwise ones): their operands are unboxed.
 	 */
 	private static final Set<InfixExpression.Operator> NUMERIC_OPS = Set.of(InfixExpression.Operator.TIMES,
 			InfixExpression.Operator.DIVIDE, InfixExpression.Operator.REMAINDER, InfixExpression.Operator.MINUS,

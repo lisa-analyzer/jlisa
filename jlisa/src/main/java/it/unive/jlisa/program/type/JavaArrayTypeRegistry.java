@@ -8,11 +8,11 @@ import java.util.Map;
 import org.apache.commons.lang3.tuple.Pair;
 
 /**
- * The registry of the {@link JavaArrayType}s created up to now, kept apart
- * from {@link JavaArrayType} so that it can be cleared (e.g., when a new
- * program is parsed) without initializing {@link JavaArrayType}, whose
- * predefined types (e.g., {@link JavaArrayType#STRING_ARRAY}) refer to class
- * types that might not exist yet.
+ * The registry of the {@link JavaArrayType}s created up to now, kept apart from
+ * {@link JavaArrayType} so that it can be cleared (e.g., when a new program is
+ * parsed) without initializing {@link JavaArrayType}, whose predefined types
+ * (e.g., {@link JavaArrayType#STRING_ARRAY}) refer to class types that might
+ * not exist yet.
  */
 public final class JavaArrayTypeRegistry {
 
@@ -30,8 +30,8 @@ public final class JavaArrayTypeRegistry {
 	}
 
 	/**
-	 * Clears the array types created up to now, except for the predefined
-	 * ones, so that the array types of a program analyzed before (in the same
+	 * Clears the array types created up to now, except for the predefined ones,
+	 * so that the array types of a program analyzed before (in the same
 	 * execution) are not among the ones of the next one (see
 	 * {@link JavaArrayType#all()}).
 	 */
