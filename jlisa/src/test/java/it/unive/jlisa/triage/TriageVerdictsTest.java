@@ -597,6 +597,25 @@ public class TriageVerdictsTest {
 	}
 
 	/**
+	 * A runtime exception raised by every execution, but at different
+	 * statements, is confirmed with the statement raising it: its violation
+	 * witness is written, targeting that statement.
+	 */
+	@Test
+	public void exceptionsRaisedAtSeveralStatementsHaveWitnesses(
+			@TempDir Path dir)
+			throws Exception {
+		assertEquals(Verdict.DEFINITE,
+				verdict("exceptions-at-several-statements", SVCOMPProperty.RUNTIME_EXCEPTION, dir));
+		Path witness = dir.resolve("witness").resolve(SVCOMPProperty.RUNTIME_EXCEPTION.getName())
+				.resolve("witness.yml");
+		assertTrue(Files.exists(witness), "no witness has been written");
+		// the target is one of the statements raising the exception
+		assertTrue(Files.readString(witness).matches("(?s).*type: target.*line: (5|11|14)\\b.*"),
+				"the witness does not target a statement raising the exception");
+	}
+
+	/**
 	 * A static initializer writing the static fields of another class writes
 	 * them when its class is first used, also after they have been read.
 	 */
