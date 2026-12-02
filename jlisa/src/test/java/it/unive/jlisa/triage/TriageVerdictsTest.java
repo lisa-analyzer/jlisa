@@ -618,6 +618,20 @@ public class TriageVerdictsTest {
 	}
 
 	/**
+	 * The initialization of a class initializes its superclass only if the
+	 * superclass is not initialized yet: its static initializer is executed
+	 * once (executing it twice, in the same context, made the analysis
+	 * diverge).
+	 */
+	@Test
+	public void superclassesAreInitializedOnce(
+			@TempDir Path dir) {
+		assertSafe(assertTimeoutPreemptively(Duration.ofMinutes(3),
+				() -> verdict("static-initializer-superclass", SVCOMPProperty.ASSERT, dir)),
+				"static-initializer-superclass");
+	}
+
+	/**
 	 * ... while the fields that callees might write are unknown after the
 	 * calls: written by their code, by the code called on their behalf (e.g.,
 	 * the conversion of objects to strings), or reflectively.

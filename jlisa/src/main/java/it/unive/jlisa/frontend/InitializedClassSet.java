@@ -98,6 +98,46 @@ public class InitializedClassSet extends InverseSetLattice<InitializedClassSet, 
 		return super.representation();
 	}
 
+	/**
+	 * Yields whether the class of the given type is initialized (or being
+	 * initialized) in the given state.
+	 *
+	 * @param <A>     the kind of lattice of the state
+	 * @param state   the state
+	 * @param reftype the (reference to the) type of the class
+	 *
+	 * @return whether the class is initialized
+	 */
+	public static <A extends AbstractLattice<A>> boolean isInitialized(
+			AnalysisState<A> state,
+			JavaReferenceType reftype) {
+		InitializedClassSet info = state.getExecutionInfo(InitializedClassSet.INFO_KEY, InitializedClassSet.class);
+		return info != null && info.contains(reftype.getInnerType().toString());
+	}
+
+	/**
+	 * Yields the given state where the class of the given type is initialized
+	 * (or being initialized).
+	 *
+	 * @param <A>     the kind of lattice of the state
+	 * @param state   the state
+	 * @param reftype the (reference to the) type of the class
+	 *
+	 * @return the state where the class is initialized
+	 *
+	 * @throws SemanticException if something goes wrong while storing the
+	 *                               information
+	 */
+	public static <A extends AbstractLattice<A>> AnalysisState<A> markInitialized(
+			AnalysisState<A> state,
+			JavaReferenceType reftype)
+			throws SemanticException {
+		InitializedClassSet info = state.getExecutionInfo(InitializedClassSet.INFO_KEY, InitializedClassSet.class);
+		if (info == null)
+			info = new InitializedClassSet();
+		return state.storeExecutionInfo(InitializedClassSet.INFO_KEY, info.add(reftype.getInnerType().toString()));
+	}
+
 	public static <A extends AbstractLattice<A>, D extends AbstractDomain<A>> AnalysisState<A> initialize(
 			AnalysisState<A> state,
 			JavaReferenceType reftype,

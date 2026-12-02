@@ -18,6 +18,7 @@ import it.unive.lisa.program.cfg.CodeLocation;
 import it.unive.lisa.program.cfg.statement.Expression;
 import it.unive.lisa.program.cfg.statement.call.Call;
 import it.unive.lisa.program.cfg.statement.call.UnresolvedCall;
+import it.unive.lisa.symbolic.value.Skip;
 import it.unive.lisa.type.Untyped;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -64,7 +65,21 @@ public class JavaUnresolvedStaticCall extends UnresolvedCall {
 		JavaReferenceType definingUnitType = definingUnit instanceof ClassUnit
 				? JavaClassType.lookup(definingUnit.getName()).getReference()
 				: JavaInterfaceType.lookup(definingUnit.getName()).getReference();
-		state = InitializedClassSet.initialize(state, definingUnitType, this, interprocedural);
+		String qualifier = getQualifier().substring(getQualifier().lastIndexOf('.') + 1);
+		if (getParameters().length == 0 && getTargetName().equals(qualifier + InitializedClassSet.SUFFIX_CLINIT)) {
+			// the initialization of a class (that of the superclass, at the
+			// start of the static initializer of a class): its static
+			// initializer is executed only if the class is not initialized
+			// yet (JLS 12.4.2), and the class is initialized from then on
+			if (definingUnit.getCodeMembersByName(getTargetName()).isEmpty()
+					|| InitializedClassSet.isInitialized(state, definingUnitType))
+				// the class has no static initializer (its superclass, if
+				// any, is initialized instead), or it is already initialized
+				return InitializedClassSet.initialize(state, definingUnitType, this, interprocedural)
+						.withExecutionExpression(new Skip(getLocation()));
+			state = InitializedClassSet.markInitialized(state, definingUnitType);
+		} else
+			state = InitializedClassSet.initialize(state, definingUnitType, this, interprocedural);
 
 		if (definingUnit.getName().equals("org.sosy_lab.sv_benchmarks.Verifier")
 				&& getTargetName().equals("assume")) {
