@@ -45,12 +45,15 @@ import it.unive.lisa.triage.reachability.ReachabilityVerifier;
 import it.unive.lisa.triage.smt.SmtLibProcessSolver;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
+import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.CommandLineParser;
 import org.apache.commons.cli.DefaultParser;
@@ -142,8 +145,10 @@ public final class CheckCommand {
 		certification = false;
 
 		Options options = SharedOptions.create(
-				"SV-COMP property file of the task. When given, a violation witness is written for a definite "
-						+ "violation of the property. The option can be repeated, one witness for each property");
+				"SV-COMP property file of the task. When given, only the violations of the property are checked, "
+						+ "and a violation witness is written for a definite violation of the property. The option "
+						+ "can be repeated, one witness for each property. A file that is not the one of a "
+						+ "supported property is an error");
 
 		Option outdirOption = Option.builder("o")
 				.longOpt("outdir")
@@ -329,6 +334,9 @@ public final class CheckCommand {
 				executionMode = cmd.getOptionValue("m");
 
 			propertyFiles = cmd.getOptionValues(SharedOptions.SVCOMP_PROPERTY);
+			if (propertyFiles != null)
+				for (String propertyFile : propertyFiles)
+					propertyOf(propertyFile);
 
 			if (cmd.hasOption("z3"))
 				SmtLibProcessSolver.setZ3Path(cmd.getOptionValue("z3"));
@@ -522,13 +530,16 @@ public final class CheckCommand {
 		AssertChecker<?> checker = null;
 		switch (checkerName) {
 		case "Assert":
-			// with no property, or if the properties are unknown, both kinds
-			// of violations are checked; otherwise, only the ones of the
-			// given properties, since the others are not looked at
-			boolean assertions = witnesses.isEmpty()
-					|| witnesses.stream().anyMatch(w -> w.getProperty() == SVCOMPProperty.ASSERT);
-			boolean exceptions = witnesses.isEmpty()
-					|| witnesses.stream().anyMatch(w -> w.getProperty() == SVCOMPProperty.RUNTIME_EXCEPTION);
+			// with no property, both kinds of violations are checked;
+			// otherwise, only the ones of the given properties, since the
+			// others are not looked at (also when their witnesses cannot be
+			// produced)
+			Set<SVCOMPProperty> properties = EnumSet.noneOf(SVCOMPProperty.class);
+			if (propertyFiles != null)
+				for (String propertyFile : propertyFiles)
+					properties.add(propertyOf(propertyFile));
+			boolean assertions = properties.isEmpty() || properties.contains(SVCOMPProperty.ASSERT);
+			boolean exceptions = properties.isEmpty() || properties.contains(SVCOMPProperty.RUNTIME_EXCEPTION);
 			checker = new AssertChecker<>(assertions, exceptions);
 			conf.semanticChecks.add(checker);
 			break;
@@ -608,6 +619,31 @@ public final class CheckCommand {
 		// write the witnesses
 		for (ViolationWitnessProducer witness : witnesses)
 			witness.write(outdir);
+	}
+
+	/**
+	 * Yields the property of the given property file.
+	 *
+	 * @param propertyFile the property file
+	 *
+	 * @return the property
+	 *
+	 * @throws ParseException if the file cannot be read, or it is not the one
+	 *                            of a supported property
+	 */
+	private static SVCOMPProperty propertyOf(
+			String propertyFile)
+			throws ParseException {
+		String text;
+		try {
+			text = Files.readString(Paths.get(propertyFile));
+		} catch (IOException | RuntimeException e) {
+			throw new ParseException("Cannot read the property file " + propertyFile + ": " + e.getMessage());
+		}
+		SVCOMPProperty property = SVCOMPProperty.of(text);
+		if (property == null)
+			throw new ParseException("Unsupported property in " + propertyFile + ": " + text.strip());
+		return property;
 	}
 
 	/**
