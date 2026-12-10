@@ -20,7 +20,13 @@ import java.util.stream.Collectors;
  * logs of many runs can be grouped by them (e.g.
  * {@code grep -h '\[REASON\]' *.log | cut -d: -f1 | sort | uniq -c}). The
  * verdict follows, on a line of its own after {@link #VERDICT_PREFIX} (e.g.
- * {@code [VERDICT] Witness Correct}).
+ * {@code [VERDICT] Witness Correct}), and then the result of the validation as
+ * SV-COMP validators give it, on a line of its own after
+ * {@link #RESULT_PREFIX}: {@code TRUE}, {@code FALSE}, {@code UNKNOWN}, or
+ * {@code ERROR} followed by why (e.g. {@code [RESULT] FALSE} for a violation
+ * witness that is confirmed). The result is about the property: a violation
+ * witness is confirmed by {@code FALSE}, a correctness witness by
+ * {@code TRUE}.
  */
 public final class RunSummary {
 
@@ -28,6 +34,24 @@ public final class RunSummary {
 	 * The prefix of the line with the verdict of the run.
 	 */
 	public static final String VERDICT_PREFIX = "[VERDICT] ";
+
+	/**
+	 * The prefix of the line with the result of the run, as SV-COMP validators
+	 * give it.
+	 */
+	public static final String RESULT_PREFIX = "[RESULT] ";
+
+	/**
+	 * The result of each verdict that tells the same result for both kinds of
+	 * witnesses (see {@link #printVerdict(String)}).
+	 */
+	private static final Map<String, String> RESULTS = Map.of(
+			"Witness Spurious", "TRUE",
+			"Could not validate", "UNKNOWN",
+			"Tool Error", "UNKNOWN",
+			"Invalid witness format", "ERROR (invalid witness format)",
+			"Parsing failed", "ERROR (parsing failed)",
+			"Invalid witness type", "ERROR (invalid witness type)");
 
 	private static final Map<String, Integer> COUNTS = new LinkedHashMap<>();
 	private static String reasonCode;
@@ -156,7 +180,23 @@ public final class RunSummary {
 	 */
 	public static void printVerdict(
 			String verdict) {
+		printVerdict(verdict, RESULTS.getOrDefault(verdict, "UNKNOWN"));
+	}
+
+	/**
+	 * Prints the verdict of the run on {@code stdout}, after
+	 * {@link #VERDICT_PREFIX}, followed by its result as SV-COMP validators give
+	 * it, after {@link #RESULT_PREFIX}.
+	 *
+	 * @param verdict the verdict (e.g. {@code Witness Correct})
+	 * @param result  the result ({@code TRUE}, {@code FALSE}, {@code UNKNOWN},
+	 *                    or {@code ERROR} followed by why)
+	 */
+	public static void printVerdict(
+			String verdict,
+			String result) {
 		System.out.println(VERDICT_PREFIX + verdict);
+		System.out.println(RESULT_PREFIX + result);
 		System.out.flush();
 	}
 }

@@ -47,6 +47,13 @@ import org.apache.logging.log4j.Logger;
  * {@code --type}</li>
  * </ul>
  * <p>
+ * The verdict is followed by its result as SV-COMP validators give it, on a
+ * line of its own after {@code [RESULT] }: {@code FALSE} for a violation witness
+ * that is confirmed, {@code TRUE} for a correctness witness that is confirmed
+ * or a violation witness that is spurious, {@code UNKNOWN} when it could not be
+ * validated, and {@code ERROR} followed by why for the other verdicts (e.g.
+ * {@code ERROR (parsing failed)}).
+ * <p>
  * The exit code is always 0 so that BenchExec does not misinterpret a non-zero
  * exit as a validator crash.
  */

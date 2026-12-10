@@ -221,6 +221,10 @@ public final class CorrectnessValidator {
 
 	private static void printVerdict(
 			String verdict) {
-		RunSummary.printVerdict(verdict);
+		// a correctness witness that is confirmed shows that the property holds
+		if (verdict.equals(VERDICT_CORRECT))
+			RunSummary.printVerdict(verdict, "TRUE");
+		else
+			RunSummary.printVerdict(verdict);
 	}
 }

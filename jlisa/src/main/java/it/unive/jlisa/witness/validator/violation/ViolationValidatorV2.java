@@ -387,6 +387,11 @@ public final class ViolationValidatorV2 {
 	 */
 	private static void printVerdict(
 			String verdict) {
-		RunSummary.printVerdict(verdict);
+		// a violation witness that is confirmed shows that the property is
+		// violated
+		if (verdict.equals(VERDICT_CORRECT))
+			RunSummary.printVerdict(verdict, "FALSE");
+		else
+			RunSummary.printVerdict(verdict);
 	}
 }
