@@ -2,7 +2,8 @@ package it.unive.jlisa.springed.webmvc.p1;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import it.unive.jlisa.springed.SpringTestHelper;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import it.unive.jlisa.springed.SpringFrontendTest.Track;
 import it.unive.jlisa.springed.frontend.SpringFrontend;
 import it.unive.jlisa.springed.webmvc.p1.registry.Registry;
 import it.unive.jlisa.springed.webmvc.p1.registry.RequestMapping;
@@ -13,12 +14,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-public class P1ImplTest {
+public class P1WebmvcImplTest {
 
 	@TempDir
 	Path cases;
@@ -87,7 +89,7 @@ public class P1ImplTest {
 			Set<String> expected)
 			throws IOException {
 		SpringFrontend frontend = new SpringFrontend();
-		Unit[] units = frontend.parse(SpringTestHelper.WEBMVC.sourceRoot(name, cases).toString());
+		Unit[] units = frontend.parse(Track.WEBMVC.sourceRoot(name, cases).toString());
 
 		Set<String> controllers = new P1WebmvcImpl(frontend.getParserContext()).getControllers(units).stream()
 				.map(Unit::getName)
@@ -103,13 +105,37 @@ public class P1ImplTest {
 			List<String> expected)
 			throws IOException {
 		SpringFrontend frontend = new SpringFrontend();
-		Unit[] units = frontend.parse(SpringTestHelper.WEBMVC.sourceRoot(name, cases).toString());
+		Unit[] units = frontend.parse(Track.WEBMVC.sourceRoot(name, cases).toString());
 
 		Registry registry = new P1WebmvcImpl(frontend.getParserContext()).p1(units);
 
 		assertEquals(lines(expected.stream()), lines(registry.getMappings().stream()
 				.map(record -> record.getJsonFieldName() + " " + render(record.getAnnotation()))));
 		assertEquals(List.of(), frontend.getParseExceptions(), "parse exceptions");
+	}
+
+	@Test
+	public void serializesRegistry() throws IOException {
+		SpringFrontend frontend = new SpringFrontend();
+		Unit[] units = frontend.parse(Track.WEBMVC.sourceRoot("case-1", cases).toString());
+
+		Registry registry = new P1WebmvcImpl(frontend.getParserContext()).p1(units);
+
+		assertEquals(new ObjectMapper().readTree("""
+				{
+				"Controller_endpoint1" : {
+				"method" : "it.unive.jlisa.jlisa.testcases.case_1.controllers.Controller::endpoint1",
+				"annotation" : {
+				"methods" : [ "GET" ],
+				"paths" : [ "/hello-world" ],
+				"params" : [ ],
+				"headers" : [ ],
+				"consumes" : [ ],
+				"produces" : [ ],
+				"version" : ""
+				}
+				}
+				}"""), new ObjectMapper().valueToTree(registry));
 	}
 
 	private static String lines(

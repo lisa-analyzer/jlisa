@@ -1,4 +1,4 @@
-package it.unive.jlisa.springed.security.p1.securitychains;
+package it.unive.jlisa.springed.security.p1.accesspolicy;
 
 public enum HttpMethod {
 

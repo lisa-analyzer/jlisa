@@ -18,6 +18,8 @@ import it.unive.jlisa.program.SyntheticCodeLocationManager;
 import it.unive.jlisa.program.cfg.JavaCodeMemberDescriptor;
 import it.unive.jlisa.program.cfg.JavaParameter;
 import it.unive.jlisa.program.cfg.statement.JavaReturn;
+import it.unive.jlisa.program.libraries.LibrarySpecificationProvider;
+import it.unive.jlisa.program.type.JavaClassType;
 import it.unive.jlisa.springed.cfg.JavaLambda;
 import it.unive.lisa.program.CompilationUnit;
 import it.unive.lisa.program.cfg.CFG;
@@ -31,11 +33,24 @@ import it.unive.lisa.util.frontend.ControlFlowTracker;
 import it.unive.lisa.util.frontend.ParsedBlock;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import org.eclipse.jdt.core.dom.*;
 
 public class SpringLambdaFactory implements LambdaFactory {
+
+	// Passed map to get a custom type for expected lambda parameters
+	private final Map<String, String> expectedParameterTypes;
+
+	public SpringLambdaFactory() {
+		this(Map.of());
+	}
+
+	public SpringLambdaFactory(
+			Map<String, String> expectedParameterTypes) {
+		this.expectedParameterTypes = expectedParameterTypes;
+	}
 
 	@Override
 	public Expression create(
@@ -83,7 +98,9 @@ public class SpringLambdaFactory implements LambdaFactory {
 			this.buildBody(lambdaCfg, lambdaHeader);
 
 			Expression[] outerVariableReads = this.readOuterVariables(allParameters);
-			return new JavaLambda(this.enclosingCfg, this.codeLocation, lambdaCfg, outerVariableReads);
+			return new JavaLambda(this.enclosingCfg, this.codeLocation, lambdaCfg,
+					this.lambdaAstNode.toString().strip(),
+					outerVariableReads);
 		}
 
 		private Parameter[] collectEntryParams() {
@@ -127,7 +144,9 @@ public class SpringLambdaFactory implements LambdaFactory {
 				} else if (declaration instanceof VariableDeclarationFragment instance) {
 					JavaLocation javaLocation = this.parsingEnvironment.getSourceCodeLocation(instance);
 					String name = instance.getName().getIdentifier();
-					JavaParameter parameter = new JavaParameter(javaLocation, name, Untyped.INSTANCE);
+
+					Type parameterType = this.lookupParameterType();
+					JavaParameter parameter = new JavaParameter(javaLocation, name, parameterType);
 
 					lambdaParameters[outerLocalVariableCount + i] = parameter;
 
@@ -321,6 +340,18 @@ public class SpringLambdaFactory implements LambdaFactory {
 			}
 
 			return outerReads;
+		}
+
+		private Type lookupParameterType() {
+			if (!(this.lambdaAstNode.getParent() instanceof MethodInvocation receivingCall))
+				return Untyped.INSTANCE;
+
+			String typeName = expectedParameterTypes.get(receivingCall.getName().getIdentifier());
+			if (typeName == null)
+				return Untyped.INSTANCE;
+
+			LibrarySpecificationProvider.importClass(this.parserContext.getProgram(), typeName);
+			return JavaClassType.lookup(typeName).getReference();
 		}
 	}
 }

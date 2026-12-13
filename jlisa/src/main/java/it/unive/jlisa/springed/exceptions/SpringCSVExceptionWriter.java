@@ -55,6 +55,10 @@ public class SpringCSVExceptionWriter extends CSVExceptionWriter {
 		case UnsupportedStatementException ignored:
 			category = "Unsupported Statement";
 			break;
+		case UnsupportedChainElementException ce:
+			category = "Unsupported security chain element";
+			cause = String.format("%s", ce.getElement());
+			break;
 		case PathMergeException pme:
 			category = "URL address path merge exception";
 			cause = "Encountered unmergeable paths: " +

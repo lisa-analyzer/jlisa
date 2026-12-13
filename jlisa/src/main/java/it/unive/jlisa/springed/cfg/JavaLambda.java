@@ -15,18 +15,25 @@ import org.apache.commons.lang3.StringUtils;
 public class JavaLambda extends NaryExpression {
 
 	private final CFG lambdaCfg;
+	private final String sourceText;
 
 	public JavaLambda(
 			CFG enclosingCfg,
 			CodeLocation location,
 			CFG lambdaCfg,
+			String sourceText,
 			Expression... outerValues) {
 		super(enclosingCfg, location, "lambda", outerValues);
 		this.lambdaCfg = lambdaCfg;
+		this.sourceText = sourceText;
 	}
 
 	public CFG getLambdaCfg() {
 		return lambdaCfg;
+	}
+
+	public String getSourceText() {
+		return sourceText;
 	}
 
 	@Override

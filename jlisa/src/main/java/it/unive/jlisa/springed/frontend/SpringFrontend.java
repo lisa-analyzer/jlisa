@@ -5,8 +5,10 @@ import it.unive.jlisa.frontend.ParsingEnvironment;
 import it.unive.jlisa.frontend.util.FQNUtils;
 import it.unive.jlisa.frontend.visitors.pipeline.InitCodeMembersASTVisitor;
 import it.unive.jlisa.frontend.visitors.pipeline.PopulateUnitsASTVisitor;
+import it.unive.jlisa.frontend.visitors.pipeline.SetGlobalsASTVisitor;
 import it.unive.jlisa.frontend.visitors.scope.UnitScope;
 import it.unive.jlisa.program.libraries.LibrarySpecificationProvider;
+import it.unive.jlisa.springed.frontend.handlers.ExpectedLambdaParameterTypes;
 import it.unive.jlisa.springed.frontend.handlers.SpringLambdaFactory;
 import it.unive.jlisa.springed.frontend.visitors.SpringCompilationASTVisitor;
 import it.unive.lisa.program.Unit;
@@ -26,10 +28,14 @@ import org.eclipse.jdt.core.dom.TypeDeclaration;
 public class SpringFrontend extends JavaFrontend {
 
 	private static final Logger LOG = LogManager.getLogger(SpringFrontend.class);
+
+	private ParsingEnvironment environment;
 	private final List<Throwable> parseExceptions = new ArrayList<>();
 
 	public SpringFrontend() {
-		getParserContext().setLambdaFactory(new SpringLambdaFactory());
+		getParserContext().setLambdaFactory(
+				new SpringLambdaFactory(
+						ExpectedLambdaParameterTypes.SPRING_SECURITY));
 	}
 
 	public Unit[] parse(
@@ -58,7 +64,11 @@ public class SpringFrontend extends JavaFrontend {
 
 		this.runPass(cus, fileNames, scopes, PopulateUnitsASTVisitor::new);
 		this.runPass(cus, fileNames, scopes, InitCodeMembersASTVisitor::new);
+		this.runPass(cus, fileNames, scopes, SetGlobalsASTVisitor::new);
 		this.runPass(cus, fileNames, scopes, SpringCompilationASTVisitor::new);
+
+		if (n > 0)
+			this.environment = new ParsingEnvironment(this.getParserContext(), fileNames[0], cus[0], cus);
 
 		return this.getUnits(cus, scopes);
 	}
@@ -86,6 +96,10 @@ public class SpringFrontend extends JavaFrontend {
 		List<Throwable> all = new ArrayList<>(this.parseExceptions);
 		all.addAll(getParserContext().getExceptions());
 		return all;
+	}
+
+	public ParsingEnvironment getEnvironment() {
+		return environment;
 	}
 
 	@Override

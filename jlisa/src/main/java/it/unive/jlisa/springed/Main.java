@@ -1,14 +1,15 @@
 package it.unive.jlisa.springed;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import it.unive.jlisa.frontend.ParserContext;
+import it.unive.jlisa.frontend.ParsingEnvironment;
 import it.unive.jlisa.springed.exceptions.SpringCSVExceptionWriter;
 import it.unive.jlisa.springed.frontend.SpringFrontend;
 import it.unive.jlisa.springed.frontend.visitors.SpringProjectVisitor;
 import it.unive.jlisa.springed.security.p1.P1SecurityImpl;
-import it.unive.jlisa.springed.security.p1.securitychains.SecurityChains;
-import it.unive.jlisa.springed.webmvc.p1.serialization.P1webmvcOutput;
+import it.unive.jlisa.springed.security.p1.accesspolicy.AccessPolicy;
+import it.unive.jlisa.springed.serialization.P1Output;
+import it.unive.jlisa.springed.webmvc.p1.P1WebmvcImpl;
+import it.unive.jlisa.springed.webmvc.p1.registry.Registry;
 import it.unive.lisa.program.Unit;
 import java.io.IOException;
 import java.nio.file.*;
@@ -17,11 +18,8 @@ import org.apache.logging.log4j.Logger;
 
 public class Main {
 	private static final String OUTPUT_DIR = "spring-outputs";
-	private static final String OUTPUT_FILE_NAME = "registry.json";
-	private static final String ERROR_FILE_NAME = "errors-from-{}.csv";
 
 	private static final Logger LOG = org.apache.logging.log4j.LogManager.getLogger(Main.class);
-	private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
 
 	public static void main(
 			String[] args)
@@ -33,7 +31,7 @@ public class Main {
 		Path rootPath = Paths.get(args[0]).normalize();
 		List<Path> springProjects = detectSpringProjects(rootPath);
 
-		P1webmvcOutput p1Output = new P1webmvcOutput();
+		P1Output p1Output = new P1Output();
 		for (Path project : springProjects) {
 			String projectName = projectName(project);
 			SpringFrontend springFrontend = new SpringFrontend();
@@ -41,15 +39,18 @@ public class Main {
 
 			Path sourceRoot = project.resolve("src/main/java");
 			Unit[] projectUnits = springFrontend.parse(sourceRoot.toString());
+			ParsingEnvironment environment = springFrontend.getEnvironment();
 
-			// Registry registry = new P1webmvcImpl(parserContext).p1(projectUnits);
-			SecurityChains securityChains = new P1SecurityImpl(parserContext).p1(projectUnits);
+			Registry registry = new P1WebmvcImpl(parserContext).p1(projectUnits);
+			AccessPolicy accessPolicy = new P1SecurityImpl(parserContext, environment).p1(projectUnits);
 
-			// p1Output.addRegistry(projectName, registry);
+			p1Output.addRegistry(projectName, registry);
+			p1Output.addAccessPolicy(projectName, accessPolicy);
+
 			dumpCollectedErrors(springFrontend, projectName);
 		}
 
-		writeOutput(p1Output);
+		p1Output.write(Paths.get(OUTPUT_DIR));
 	}
 
 	public static List<Path> detectSpringProjects(
@@ -64,22 +65,6 @@ public class Main {
 			LOG.warn("No Spring project (build file + src/main/java) found under {}", rootPath);
 
 		return projects;
-	}
-
-	private static void writeOutput(
-			P1webmvcOutput output)
-			throws IOException {
-		Path out = Paths.get(OUTPUT_DIR, "webmvc", OUTPUT_FILE_NAME);
-		Files.createDirectories(out.getParent());
-
-		MAPPER.writeValue(out.toFile(), output);
-
-		int mappings = output.get().values().stream()
-				.mapToInt(r -> r.getMappings().size())
-				.sum();
-
-		LOG.info("Wrote {} project(s), {} mapping(s) total, to {}",
-				output.get().size(), mappings, out.toAbsolutePath());
 	}
 
 	private static boolean isInputOk(
@@ -109,7 +94,7 @@ public class Main {
 		List<Throwable> parseExceptions = springFrontend.getParseExceptions();
 
 		if (!parseExceptions.isEmpty()) {
-			Path errors = Paths.get(OUTPUT_DIR, ERROR_FILE_NAME.replace("{}", projectName));
+			Path errors = Paths.get(OUTPUT_DIR, projectName, P1Output.ERRORS_FILE);
 			SpringCSVExceptionWriter.writeCSV(errors.toString(), parseExceptions);
 
 			LOG.warn("Collected {} parsing issue(s); written to {}",

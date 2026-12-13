@@ -1,0 +1,1 @@
+class org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer.AuthorizationManagerRequestMatcherRegistry extends java.lang.Object:

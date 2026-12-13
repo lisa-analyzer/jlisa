@@ -1,9 +1,11 @@
-package it.unive.jlisa.springed.webmvc.p1;
+package it.unive.jlisa.springed.webmvc.p1.pathpattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import it.unive.jlisa.springed.exceptions.PathMergeException;
 import it.unive.jlisa.springed.frontend.SpringFrontend;
+import it.unive.jlisa.springed.webmvc.p1.P1Webmvc;
+import it.unive.jlisa.springed.webmvc.p1.P1WebmvcImpl;
 import it.unive.jlisa.springed.webmvc.p1.registry.RequestMapping;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -27,7 +29,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 public class PathPatternCombineTest {
 
 	private static final Path TABLE = Paths
-			.get("src/test/java/it/unive/jlisa/springed/webmvc/p1/combining-path-patterns-table.md");
+			.get("src/test/java/it/unive/jlisa/springed/webmvc/p1/pathpattern/combining-path-patterns-table.md");
 
 	private static final Map<Integer, String> TABLE_ROWS = new TreeMap<>();
 
