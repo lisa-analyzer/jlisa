@@ -43,8 +43,7 @@ at [Ca' Foscari University of Venice](https://www.unive.it).
   calls unspecified, a lightweight, feedback-guided search looks for values of those calls that
   reproduce the violation described by the witness.
 - **Bug finding** *(`jlisa find-bug`)*. Without a witness, the same search looks for any execution that
-  violates the property. The SV-COMP wrapper of [JLiSA](https://github.com/lisa-analyzer/jlisa) uses
-  this mode when the static analysis cannot reach a verdict.
+  violates the property. It is not maintained, and the SV-COMP launcher of JLiSA does not use it.
 - **Correctness witnesses** *(not validated yet)*. They are read and checked against the format, and
   give `Could not validate`.
 
@@ -75,8 +74,9 @@ gpr.key=<github-token>
 The launcher is generated in `build/install/jlisa/bin/jlisa`: the validator is its sub-command
 `validate`, and the bug finding its sub-command `find-bug`.
 
-For SV-COMP, the validator ships inside the JLiSA archive, as `jlisa validate` (and as the bug-finding
-fallback of `jlisa check`), built by `build_jlisa.sh` in https://github.com/lisa-analyzer/sv-comp.
+For SV-COMP, the validator ships inside the JLiSA archive, as `jlisa validate-violation` and
+`jlisa validate-correctness`, built by `build.sh --tool jlisa` in https://github.com/lisa-analyzer/sv-comp
+(the operations are defined in its `tools/jlisa.yml`).
 
 ---
 
@@ -133,7 +133,8 @@ SVW=../../sv-witnesses
 ./gradlew run --args="validate -w build/witness.yml --svcomp-property $SVB/properties/valid-assert.prp -s $SVB/common $SVB/jpf-regression/ExDarko_false"
 ```
 
-Bug finding prints `Violation found`, and the validation of the witness it writes `Witness Correct`.
+Bug finding prints `Violation found`, and the validation of the witness it writes `Witness Correct`
+(with `[RESULT] FALSE`).
 The correctness witness gives `Could not validate`: correctness witnesses are only parsed. The
 violation example of SV-Witnesses also gives `Could not validate` on the current `ExDarko_false`:
 its lines are those of an older version of the program (shifted by two).
@@ -173,17 +174,20 @@ Both:
 ## Output
 
 The verdict is printed on a line of its own, after `[VERDICT] ` (e.g.
-`[VERDICT] Witness Correct`), so that it can be found among the logs:
+`[VERDICT] Witness Correct`), so that it can be found among the logs. The last line of the output is
+the result of the validation as SV-COMP validators give it, after `[RESULT] `: it is about the
+property, so `FALSE` confirms a violation witness and `TRUE` a correctness witness.
 
-| Verdict | Meaning | BenchExec result |
+| Verdict | Meaning | Result (`[RESULT]`) |
 | --- | --- | --- |
-| `Witness Correct` | The violation is reproduced. | `false` — witness confirmed |
-| `Witness Spurious` | The execution described by the witness does not violate the property. | `true` — witness rejected |
-| `Could not validate` | No verdict: unsupported input or timeout. A correctness witness that parses gives this verdict (it is not validated). | `unknown` |
+| `Witness Correct` | The violation is reproduced (violation witness), or the invariants hold (correctness witness). | `FALSE` for a violation witness, `TRUE` for a correctness witness — witness confirmed |
+| `Witness Spurious` | The execution described by the witness does not violate the property. | `TRUE` — witness rejected |
+| `Could not validate` | No verdict: unsupported input or timeout. A correctness witness that parses gives this verdict (it is not validated). | `UNKNOWN` |
+| `Tool Error` | The validator failed. | `UNKNOWN` |
 | `Invalid witness format` | The witness has a version of the witness format that is not supported (only 2.4 is), e.g. 2.3. | `ERROR (invalid witness format)` |
 | `Parsing failed` | The witness cannot be read: a GraphML witness, an empty or malformed file. | `ERROR (parsing failed)` |
 | `Invalid witness type` | The witness is not of the kind given with `--type` (e.g. a correctness witness with `--type violation`). | `ERROR (invalid witness type)` |
-| `Violation found` | `find-bug` only: an execution violates the property. | — |
+| `Violation found` | `find-bug` only: an execution violates the property. | — (`find-bug` prints `UNKNOWN`: the result is meaningful for `validate` only) |
 
 With `--witness-output`, the witness of the violation found has one `function_return` waypoint for
 each `Verifier.nondet*()` call of the execution, with the value it returned, then the target. Its
@@ -192,11 +196,13 @@ locations cannot be told apart (e.g., two candidates on the same line), no witne
 summary says why.
 
 The exit code is always `0`. Before the verdict, every run prints a summary, whatever the log level
-(`-l` sets the level of the logs):
+(`-l` sets the level of the logs). The output of a run ends with:
 
 ```
 [STATS]  witness.values=1 plan.targets=0 plan.avoid-points=0 plan.branches=0 nondet.fixed=1 witness.values-unused=0
 [REASON] correct/assertion-error: java.lang.AssertionError at Main.java:7
+[VERDICT] Witness Correct
+[RESULT] FALSE
 ```
 
 ---
