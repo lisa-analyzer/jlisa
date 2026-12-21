@@ -5,6 +5,7 @@
 # JLiSA — Java Frontend of LiSA (Library for Static Analysis)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![SV-COMP 2027](https://img.shields.io/badge/SV--COMP%202027-🥈%20Silver%20Medal-C0C0C0)](https://sv-comp.sosy-lab.org/2027/)
 [![SV-COMP 2026](https://img.shields.io/badge/SV--COMP%202026-🥉%20Bronze%20Medal-CD7F32)](https://sv-comp.sosy-lab.org/2026/)
 [![Built on LiSA](https://img.shields.io/badge/Built%20on-LiSA-informational)](https://github.com/lisa-analyzer/lisa)
 
@@ -14,14 +15,9 @@ JLiSA is a joint effort between the **[Software and Systems Verification (SSV) R
 
 ---
 
-## 🥉 SV-COMP 2026 — Bronze Medal
+## 🥈🥉 SV-COMP
 
-In its **first participation** at [SV-COMP 2026](https://sv-comp.sosy-lab.org/2026/) (15th International Competition on Software Verification), JLiSA achieved **3rd place in the Java track**, earning the bronze medal. SV-COMP is the world's leading competition in automated software verification; results are presented at [TACAS 2026](https://etaps.org/2026/tacas), held in Turin, Italy, in April 2026.
-
-> Arceri et al., _"JLiSA: The Java Frontend of the Library for Static Analysis"_ (Competition Contribution), SV-COMP 2026.
-> Artifact: [doi.org/10.5281/zenodo.17609338](https://doi.org/10.5281/zenodo.17609338)
-
-Further details in the press releases from [Ca' Foscari University](https://www.unive.it/web/en/15205/article/7827) and [University of Parma](https://www.unipr.it/en/node/111091).
+In its **second participation** at [SV-COMP 2027](https://sv-comp.sosy-lab.org/2027/) (16th International Competition on Software Verification), JLiSA achieved **2nd place in the Java track**, earning the silver medal. This follows the success from the previous edition, where JLiSA earned the bronze medal. SV-COMP is the world's leading competition in automated software verification; results are presented at [TACAS 2027](https://etaps.org/2027/tacas).
 
 ---
 
@@ -87,11 +83,11 @@ The archive is written to `build/distributions/jlisa-0.1.zip`.
 
 JLiSA has three sub-commands:
 
-| Sub-command | What it does |
-| ----------- | ------------ |
-| `check`     | Analyses a program and checks its properties (the verifier) |
+| Sub-command | What it does                                                                                    |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| `check`     | Analyses a program and checks its properties (the verifier)                                     |
 | `validate`  | Validates a witness of an SV-COMP task (see [WITNESS-VALIDATOR.md](jlisa/WITNESS-VALIDATOR.md)) |
-| `find-bug`  | Looks for inputs that violate the property of an SV-COMP task, by running the program |
+| `find-bug`  | Looks for inputs that violate the property of an SV-COMP task, by running the program           |
 
 `jlisa <sub-command> -h` prints the options of a sub-command, and `jlisa -v` the version.
 
@@ -125,44 +121,44 @@ jlisa find-bug -s common/ task/ --svcomp-property valid-assert.prp --witness-out
 
 ### Shared by all sub-commands
 
-| Option | Long Option         | Argument  | Description                                            |
-| ------ | ------------------- | --------- | ------------------------------------------------------ |
-| `-s`   | `--source`          | `file...` | Java source files and directories to analyze           |
-| N/A    | `--svcomp-property` | `prp`     | SV-COMP property file of the task                      |
+| Option | Long Option         | Argument  | Description                                                  |
+| ------ | ------------------- | --------- | ------------------------------------------------------------ |
+| `-s`   | `--source`          | `file...` | Java source files and directories to analyze                 |
+| N/A    | `--svcomp-property` | `prp`     | SV-COMP property file of the task                            |
 | `-l`   | `--log-level`       | `level`   | Log level: `OFF`, `ERROR`, `WARN`, `INFO`, `DEBUG` (default) |
-| `-v`   | `--version`         | —         | Print the tool version                                 |
-| `-h`   | `--help`            | —         | Print the help message                                 |
+| `-v`   | `--version`         | —         | Print the tool version                                       |
+| `-h`   | `--help`            | —         | Print the help message                                       |
 
 ### `check`
 
-| Option | Long Option         | Argument  | Description                                            |
-| ------ | ------------------- | --------- | ------------------------------------------------------ |
-| `-o`   | `--outdir`          | `path`    | Output directory for analysis results                  |
-| `-n`   | `--numericalDomain` | `domain`  | Numerical domain: `ConstantPropagation`, `ConstantPropagationWithTarsis`, `ConstantPropagationWithIntervals` |
-| `-c`   | `--checker`         | `checker` | Semantic checker: `Assert`                             |
-| `-m`   | `--mode`            | `mode`    | Execution mode: `Debug` (default), `Statistics`        |
-| `-d`   | `--debug-information` | —       | Write debug information (open calls, bottom states)    |
-| `-e`   | `--dump-exceptions` | —         | In statistics mode, print the exceptions on standard output |
-| N/A    | `--dump-html`       | —         | Write the HTML pages (disabled by default)             |
-| N/A    | `--dump-graphs`     | —         | Write the JSON graphs (disabled by default)            |
+| Option | Long Option           | Argument  | Description                                                                                                  |
+| ------ | --------------------- | --------- | ------------------------------------------------------------------------------------------------------------ |
+| `-o`   | `--outdir`            | `path`    | Output directory for analysis results                                                                        |
+| `-n`   | `--numericalDomain`   | `domain`  | Numerical domain: `ConstantPropagation`, `ConstantPropagationWithTarsis`, `ConstantPropagationWithIntervals` |
+| `-c`   | `--checker`           | `checker` | Semantic checker: `Assert`                                                                                   |
+| `-m`   | `--mode`              | `mode`    | Execution mode: `Debug` (default), `Statistics`                                                              |
+| `-d`   | `--debug-information` | —         | Write debug information (open calls, bottom states)                                                          |
+| `-e`   | `--dump-exceptions`   | —         | In statistics mode, print the exceptions on standard output                                                  |
+| N/A    | `--dump-html`         | —         | Write the HTML pages (disabled by default)                                                                   |
+| N/A    | `--dump-graphs`       | —         | Write the JSON graphs (disabled by default)                                                                  |
 
 `--svcomp-property` can be repeated: one witness for each property.
 
 ### `validate`
 
-| Option | Long Option      | Argument | Description                                              |
-| ------ | ---------------- | -------- | -------------------------------------------------------- |
-| `-w`   | `--witness`      | `file`   | Witness to validate (YAML, format 2.4)                   |
+| Option | Long Option      | Argument | Description                                                                                                      |
+| ------ | ---------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
+| `-w`   | `--witness`      | `file`   | Witness to validate (YAML, format 2.4)                                                                           |
 | N/A    | `--type`         | `type`   | Kind of witness expected: `violation` or `correctness`; a witness of the other kind gives `Invalid witness type` |
-| N/A    | `--input-search` | —        | Search for values of the nondet calls the witness does not fix (off by default) |
-| `-j`   | `--java`         | `path`   | Java executable used to run the program (default: `java` on the `PATH`) |
+| N/A    | `--input-search` | —        | Search for values of the nondet calls the witness does not fix (off by default)                                  |
+| `-j`   | `--java`         | `path`   | Java executable used to run the program (default: `java` on the `PATH`)                                          |
 
 ### `find-bug`
 
-| Option | Long Option        | Argument  | Description                                           |
-| ------ | ------------------ | --------- | ----------------------------------------------------- |
-| `-t`   | `--time-limit`     | `seconds` | Time for the search (default 60)                      |
-| N/A    | `--witness-output` | `file`    | Write the violation witness of the violation found    |
+| Option | Long Option        | Argument  | Description                                                             |
+| ------ | ------------------ | --------- | ----------------------------------------------------------------------- |
+| `-t`   | `--time-limit`     | `seconds` | Time for the search (default 60)                                        |
+| N/A    | `--witness-output` | `file`    | Write the violation witness of the violation found                      |
 | `-j`   | `--java`           | `path`    | Java executable used to run the program (default: `java` on the `PATH`) |
 
 ---
